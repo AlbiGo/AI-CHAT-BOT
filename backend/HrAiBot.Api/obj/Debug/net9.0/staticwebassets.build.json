@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "dQh1cM5A4B+txmOYc39kqcPz98qBi8GzqKuzf/fEAB8=",
+  "Source": "HrAiBot.Api",
+  "BasePath": "_content/HrAiBot.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

@@ -1,0 +1,149 @@
+<div class="page">
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="brand-block">
+      <p class="eyebrow">{{ i18n.t().brand }}</p>
+      <h1>{{ i18n.t().title }}</h1>
+      <p class="subtitle">{{ i18n.t().subtitle }}</p>
+    </div>
+    <div class="header-meta">
+      <div class="lang-switch" role="group" [attr.aria-label]="i18n.t().language">
+        @for (lang of i18n.languages; track lang.code) {
+          <button
+            type="button"
+            class="lang-btn"
+            [class.active]="i18n.language() === lang.code"
+            (click)="setLanguage(lang.code)"
+          >
+            {{ lang.label }}
+          </button>
+        }
+      </div>
+      <div class="status" [class.ok]="health()" [class.down]="!health()">
+        <span class="dot"></span>
+        @if (health(); as h) {
+          <span>{{ i18n.t().apiOnline }} · {{ h.chatModel }}</span>
+        } @else {
+          <span>{{ i18n.t().apiOffline }}</span>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="banner">{{ error() }}</div>
+  }
+
+  <main class="layout">
+    <section class="panel docs-panel">
+      <div class="panel-head">
+        <h2>{{ i18n.t().documents }}</h2>
+        <span class="count-pill">{{ documents().length }}</span>
+      </div>
+
+      <div class="upload-box">
+        <label class="file-picker">
+          <input
+            #fileInput
+            type="file"
+            accept=".txt,.md,.pdf,.docx,.csv"
+            (change)="onFileSelected($event)"
+          />
+          <span class="file-picker-label">
+            {{ selectedFile ? selectedFile.name : i18n.t().chooseFile }}
+          </span>
+        </label>
+        <button type="button" class="btn-primary" (click)="upload()" [disabled]="!selectedFile || uploading()">
+          {{ uploading() ? i18n.t().indexing : i18n.t().upload }}
+        </button>
+      </div>
+
+      @if (documents().length === 0) {
+        <p class="muted empty-state">{{ i18n.t().noDocuments }}</p>
+      } @else {
+        <ul class="doc-list">
+          @for (doc of documents(); track doc.id) {
+            <li>
+              <div class="doc-meta">
+                <strong>{{ doc.fileName }}</strong>
+                <span>{{ doc.chunkCount }} {{ i18n.t().chunks }} · {{ doc.uploadedAt | date: 'mediumDate' }}</span>
+              </div>
+              <div class="doc-actions">
+                @if (doc.canDownload) {
+                  <button type="button" class="btn-ghost" (click)="downloadSource(doc)">
+                    {{ i18n.t().download }}
+                  </button>
+                }
+                <button type="button" class="btn-danger-link" (click)="removeDocument(doc.id)">
+                  {{ i18n.t().remove }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="panel chat-panel">
+      <div class="panel-head">
+        <h2>{{ i18n.t().chat }}</h2>
+      </div>
+
+      <div class="messages">
+        @for (msg of messages(); track $index) {
+          <article class="bubble" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+            <p>{{ msg.text }}</p>
+            @if (msg.sources?.length) {
+              <div class="sources">
+                <span class="sources-label">{{ i18n.t().sources }}</span>
+                <div class="source-list">
+                  @for (source of msg.sources!; track source.id) {
+                    <button
+                      type="button"
+                      class="source-chip"
+                      [disabled]="!source.canDownload"
+                      (click)="downloadSource(source)"
+                      [title]="source.canDownload ? i18n.t().download : ''"
+                    >
+                      <span class="source-name">{{ source.fileName }}</span>
+                      @if (source.canDownload) {
+                        <span class="source-action">{{ i18n.t().download }}</span>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </article>
+        } @empty {
+          <div class="empty-chat">
+            <p class="muted">{{ i18n.t().example }}</p>
+          </div>
+        }
+
+        @if (asking()) {
+          <article class="bubble assistant thinking">
+            <span class="pulse"></span>
+            <p>{{ i18n.t().thinking }}</p>
+          </article>
+        }
+        <div #messagesEnd></div>
+      </div>
+
+      <form class="ask-row" (ngSubmit)="ask()">
+        <input
+          type="text"
+          [(ngModel)]="question"
+          name="question"
+          [placeholder]="i18n.t().askPlaceholder"
+          [disabled]="asking()"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-primary" [disabled]="!question.trim() || asking()">
+          {{ asking() ? i18n.t().thinking : i18n.t().ask }}
+        </button>
+      </form>
+    </section>
+  </main>
+</div>

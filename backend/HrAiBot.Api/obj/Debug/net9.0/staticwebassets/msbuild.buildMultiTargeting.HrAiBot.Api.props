@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\HrAiBot.Api.props" />
+</Project>

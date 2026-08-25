@@ -1,0 +1,12 @@
+# hr-ai-bot
+backend/**/bin/
+backend/**/obj/
+backend/**/App_Data/
+backend/**/*.db
+backend/**/*.db-shm
+backend/**/*.db-wal
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+*.user
+.DS_Store
